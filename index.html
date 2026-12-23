@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mardion &amp; Nico — Wedding RSVP</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap"
+    rel="stylesheet"
+  />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#FAF7F2',
+            sand: '#F2ECE1',
+            espresso: '#2F2A24',
+            taupe: '#7A7165',
+            olive: '#5A614A',
+            oliveHover: '#474D3A',
+          },
+          fontFamily: {
+            script: ['"Alex Brush"', 'cursive'],
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"Inter"', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #FAF7F2;
+      color: #2F2A24;
+      font-family: 'Inter', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .fade-in {
+      animation: fadeIn 0.28s ease-out both;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .card-shadow {
+      box-shadow: 0 12px 32px -12px rgba(47, 42, 36, 0.08);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-start px-4 py-6 sm:py-10">
+
+  <!-- Top Navigation Bar -->
+  <header class="w-full max-w-[460px] flex items-center justify-between mb-6 px-1">
+    <nav class="flex items-center gap-1 bg-white/80 backdrop-blur-sm border border-[#E8E0D4] rounded-full p-1 shadow-sm">
+      <button
+        id="nav-details"
+        type="button"
+        onclick="switchTab('details')"
+        class="px-4 py-2 rounded-full text-[11px] tracking-[0.18em] uppercase font-medium transition-colors bg-olive text-white"
+      >
+        Details
+      </button>
+      <button
+        id="nav-rsvp"
+        type="button"
+        onclick="switchTab('rsvp')"
+        class="px-4 py-2 rounded-full text-[11px] tracking-[0.18em] uppercase font-medium transition-colors text-taupe hover:text-espresso"
+      >
+        Response
+      </button>
+    </nav>
+
+    <button
+      type="button"
+      onclick="openHostLogin()"
+      class="px-3.5 py-2 rounded-full bg-white/80 border border-[#E8E0D4] text-[10.5px] tracking-[0.14em] uppercase text-taupe hover:text-espresso hover:border-olive transition-colors shadow-sm"
+    >
+      Edit Event
+    </button>
+  </header>
+
+  <!-- Main Card Container -->
+  <main class="w-full max-w-[460px] space-y-5 pb-16">
+
+    <!-- Couple Header -->
+    <section class="text-center space-y-0.5 pt-1 pb-2">
+      <p id="ui-welcome-note" class="text-[10px] tracking-[0.28em] uppercase text-olive font-medium">
+        WITH LOVE &amp; GRATITUDE
+      </p>
+      <h1 id="ui-couple-names" class="font-script text-[48px] sm:text-[54px] leading-none text-espresso">
+        Mardion &amp; Nico
+      </h1>
+      <p class="font-serif text-[15px] sm:text-[17px] tracking-[0.32em] uppercase text-olive font-medium leading-tight">
+        Wedding
+      </p>
+      <p id="ui-date-display" class="font-serif text-[26px] sm:text-[30px] tracking-[0.22em] text-taupe leading-none font-medium">
+        01.23.2027
+      </p>
+      <p class="pt-3 px-3 font-sans text-[13px] sm:text-[13.5px] leading-relaxed text-espresso/80 max-w-[390px] mx-auto">
+        With hearts full of love and joy, we cordially invite you to join us as we celebrate our intimate wedding. Your presence would make our special day even more meaningful as we begin this beautiful journey together.
+      </p>
+    </section>
+
+    <!-- ===================== VIEW 1: RSVP FORM ===================== -->
+    <section id="view-rsvp" class="hidden bg-white rounded-3xl border border-[#EAE1D3] p-6 sm:p-7 card-shadow space-y-5 fade-in">
+      <div class="text-center space-y-1 pb-1">
+        <h2 class="font-serif text-[23px] tracking-[0.14em] uppercase text-espresso">Kindly Respond</h2>
+        <p class="text-[12px] text-taupe">
+          Please RSVP by <span id="ui-rsvp-deadline" class="text-espresso font-medium">January 5, 2027</span>
+        </p>
+      </div>
+
+      <!-- Attendance Toggle -->
+      <div class="grid grid-cols-2 gap-2.5">
+        <button
+          id="btn-attend-yes"
+          type="button"
+          onclick="setAttendance('Attending')"
+          class="py-3 px-3 rounded-2xl border-2 border-olive bg-olive/10 text-espresso text-[11px] tracking-[0.14em] uppercase font-semibold transition-all"
+        >
+          Joyfully Accepts
+        </button>
+        <button
+          id="btn-attend-no"
+          type="button"
+          onclick="setAttendance('Declined')"
+          class="py-3 px-3 rounded-2xl border border-[#E6DDD0] bg-[#FAF7F2] text-taupe text-[11px] tracking-[0.14em] uppercase font-medium transition-all"
+        >
+          Regretfully Declines
+        </button>
+      </div>
+
+      <!-- Guest Count (only when Attending) -->
+      <div id="guest-count-wrap" class="space-y-2">
+        <label class="block text-[10.5px] tracking-[0.18em] uppercase text-olive font-semibold">
+          Number of Guests
+        </label>
+        <div class="flex items-center gap-2" id="guest-count-buttons">
+          <button
+            type="button"
+            onclick="setGuestCount(1)"
+            data-count="1"
+            class="flex-1 py-2.5 rounded-xl border-2 border-olive bg-olive/10 text-espresso text-[12px] font-semibold transition-all"
+          >
+            1 Guest
+          </button>
+          <button
+            type="button"
+            onclick="setGuestCount(2)"
+            data-count="2"
+            class="flex-1 py-2.5 rounded-xl border border-[#E6DDD0] bg-[#FAF7F2] text-taupe text-[12px] font-medium transition-all"
+          >
+            2 Guests
+          </button>
+        </div>
+      </div>
+
+      <!-- Guest Name Inputs -->
+      <div id="guest-names-container" class="space-y-3"></div>
+
+      <!-- Optional Message -->
+      <div class="space-y-1.5">
+        <label for="input-rsvp-notes" class="block text-[10.5px] tracking-[0.18em] uppercase text-olive font-semibold">
+          Message <span class="text-taupe font-normal lowercase tracking-normal">(optional)</span>
+        </label>
+        <textarea
+          id="input-rsvp-notes"
+          rows="2"
+          placeholder="Leave a note for Mardion & Nico..."
+          class="w-full rounded-2xl bg-[#FAF7F2] border border-[#E6DDD0] px-4 py-2.5 text-[13px] text-espresso placeholder-[#B3ABA0] focus:outline-none focus:border-olive resize-none"
+        ></textarea>
+      </div>
+
+      <!-- Primary Action Button -->
+      <button
+        id="btn-rsvp-continue"
+        type="button"
+        onclick="handleRsvpNext()"
+        class="w-full py-3.5 rounded-2xl bg-olive hover:bg-oliveHover text-white text-[11px] tracking-[0.22em] uppercase font-semibold shadow-md transition-all active:scale-[0.99]"
+      >
+        Submit RSVP
+      </button>
+    </section>
+
+    <!-- ===================== VIEW 2: THANK YOU CONFIRMATION ===================== -->
+    <section id="view-confirm" class="hidden bg-white rounded-3xl border border-[#EAE1D3] p-6 sm:p-7 card-shadow text-center space-y-5 fade-in">
+      <div class="w-14 h-14 mx-auto rounded-full bg-olive/10 flex items-center justify-center text-olive">
+        <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+        </svg>
+      </div>
+
+      <div class="space-y-1.5">
+        <h2 class="font-serif text-[26px] tracking-[0.16em] uppercase text-espresso">Thank You</h2>
+        <p class="text-[13px] text-taupe">Your RSVP confirmation has been received.</p>
+        <div class="pt-2 space-y-0.5">
+          <p class="font-script text-[30px] leading-none text-olive">See you there!</p>
+          <p class="text-[11.5px] text-taupe">We can&rsquo;t wait to celebrate this special day with you.</p>
+        </div>
+      </div>
+
+      <!-- Wedding Details Summary -->
+      <div class="rounded-2xl bg-[#FAF7F2] border border-[#EAE1D3] p-4 space-y-3 text-center">
+        <div class="space-y-1">
+          <p class="text-[10px] tracking-[0.2em] uppercase text-olive font-semibold">Ceremony &amp; Reception</p>
+          <p id="confirm-venue-name" class="font-serif text-[20px] text-espresso font-medium">Üvas Cafe</p>
+          <p id="confirm-venue-address" class="text-[12px] text-taupe">Uvas Cafe, Brgy. Urayong, Bauang, La Union</p>
+          <a
+            id="confirm-venue-map-link"
+            href="https://www.google.com/maps/search/?api=1&query=F87P%2B98V+%C3%9Cvas+Cafe%2C+RH+7%2C+Bauang%2C+La+Union"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-1.5 mt-1.5 px-3.5 py-1.5 rounded-full bg-white border border-[#E6DDD0] text-[10px] tracking-[0.14em] uppercase font-medium text-olive hover:bg-olive hover:text-white transition-colors shadow-sm"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+            Open in Google Maps
+          </a>
+        </div>
+        <div class="flex items-center justify-center gap-6 pt-1 text-[12px] text-espresso border-t border-[#EAE1D3]">
+          <div class="pt-2">
+            <span class="block text-[9.5px] tracking-[0.16em] uppercase text-taupe">Ceremony</span>
+            <span id="confirm-ceremony-time" class="font-semibold">4:30 PM</span>
+          </div>
+          <div class="w-px h-7 bg-[#E6DDD0] mt-2"></div>
+          <div class="pt-2">
+            <span class="block text-[9.5px] tracking-[0.16em] uppercase text-taupe">Reception</span>
+            <span id="confirm-reception-time" class="font-semibold">5:30 PM</span>
+          </div>
+        </div>
+        <div class="pt-2 border-t border-[#EAE1D3] space-y-1.5">
+          <p class="text-[10px] tracking-[0.2em] uppercase text-olive font-semibold">Attire</p>
+          <p id="confirm-dress-code" class="font-serif text-[18px] text-espresso font-medium">Smart Casual</p>
+          <div id="confirm-color-palette" class="flex items-start justify-center gap-2.5 pt-1 flex-wrap"></div>
+        </div>
+      </div>
+
+      <!-- Summary Box -->
+      <div class="text-left rounded-2xl bg-[#FAF7F2] border border-[#EAE1D3] p-4 space-y-3.5">
+        <div class="flex items-center justify-between border-b border-[#EAE1D3] pb-2.5">
+          <span class="text-[10px] tracking-[0.18em] uppercase text-taupe font-medium">Status</span>
+          <span id="confirm-status" class="text-[12px] font-semibold text-olive uppercase tracking-[0.1em]">Attending</span>
+        </div>
+
+        <div class="space-y-2 border-b border-[#EAE1D3] pb-3">
+          <span class="block text-[10px] tracking-[0.18em] uppercase text-taupe font-medium">
+            Guest Name(s)
+          </span>
+          <div id="confirm-guest-list" class="space-y-2 w-full"></div>
+        </div>
+
+        <div id="confirm-notes-wrap" class="hidden space-y-1">
+          <span class="block text-[10px] tracking-[0.18em] uppercase text-taupe font-medium">Message</span>
+          <p id="confirm-notes" class="text-[12.5px] text-espresso italic"></p>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ===================== VIEW 4: EVENT DETAILS ===================== -->
+    <section id="view-details" class="bg-white rounded-3xl border border-[#EAE1D3] p-6 sm:p-7 card-shadow space-y-6 fade-in">
+      <div class="text-center">
+        <p class="text-[12px] text-taupe">We can&rsquo;t wait to celebrate with you</p>
+      </div>
+
+      <!-- Venue & Schedule -->
+      <div class="space-y-4">
+        <div class="rounded-2xl bg-[#FAF7F2] border border-[#EAE1D3] p-4 space-y-1.5 text-center">
+          <p class="text-[10px] tracking-[0.2em] uppercase text-olive font-semibold">Ceremony &amp; Reception</p>
+          <p id="ui-venue-name" class="font-serif text-[21px] text-espresso font-medium">Üvas Cafe</p>
+          <p id="ui-venue-address" class="text-[12.5px] text-taupe">Uvas Cafe, Brgy. Urayong, Bauang, La Union</p>
+          <a
+            id="ui-venue-map-link"
+            href="https://www.google.com/maps/search/?api=1&query=F87P%2B98V+%C3%9Cvas+Cafe%2C+RH+7%2C+Bauang%2C+La+Union"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-1.5 mt-1 px-4 py-1.5 rounded-full bg-white border border-[#E6DDD0] text-[10.5px] tracking-[0.14em] uppercase font-medium text-olive hover:bg-olive hover:text-white transition-colors shadow-sm"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+            Open in Google Maps
+          </a>
+          <div class="flex items-center justify-center gap-6 pt-2 text-[12px] text-espresso">
+            <div>
+              <span class="block text-[9.5px] tracking-[0.16em] uppercase text-taupe">Ceremony</span>
+              <span id="ui-ceremony-time" class="font-semibold">4:30 PM</span>
+            </div>
+            <div class="w-px h-7 bg-[#E6DDD0]"></div>
+            <div>
+              <span class="block text-[9.5px] tracking-[0.16em] uppercase text-taupe">Reception</span>
+              <span id="ui-reception-time" class="font-semibold">5:30 PM</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Attire & Color Palette -->
+        <div class="rounded-2xl bg-[#FAF7F2] border border-[#EAE1D3] p-4 space-y-3 text-center">
+          <p class="text-[10px] tracking-[0.2em] uppercase text-olive font-semibold">Attire</p>
+          <p id="ui-dress-code" class="font-serif text-[20px] text-espresso font-medium">Smart Casual</p>
+          <p id="ui-dress-note" class="text-[12px] text-taupe leading-relaxed">
+            Color palette encouraged — Champagne, Soft Mist &amp; Forest Sage.
+          </p>
+          <!-- Swatches -->
+          <div id="ui-color-palette" class="flex items-start justify-center gap-3 pt-2 flex-wrap"></div>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        onclick="switchTab('rsvp')"
+        class="w-full py-3.5 rounded-2xl bg-olive hover:bg-oliveHover text-white text-[11px] tracking-[0.22em] uppercase font-semibold transition-colors"
+      >
+        Respond Now
+      </button>
+    </section>
+
+  </main>
+
+  <!-- ===================== HOST LOGIN MODAL ===================== -->
+  <div
+    id="host-login-modal"
+    class="hidden fixed inset-0 z-50 bg-espresso/40 backdrop-blur-[2px] flex items-center justify-center p-4"
+    onclick="if(event.target === this) closeHostLogin()"
+  >
+    <div class="w-full max-w-[360px] rounded-3xl bg-white border border-[#EAE1D3] p-6 shadow-xl space-y-4 fade-in">
+      <div class="flex items-center justify-between">
+        <h3 class="font-serif text-[20px] tracking-[0.14em] uppercase text-espresso">Host Login</h3>
+        <button type="button" onclick="closeHostLogin()" class="p-1.5 rounded-full text-taupe hover:bg-sand">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label class="block text-[10px] tracking-[0.18em] uppercase text-taupe mb-1">Username</label>
+          <input
+            type="text"
+            id="login-username"
+            placeholder="Enter username"
+            class="w-full rounded-xl bg-[#FAF7F2] border border-[#E6DDD0] px-3.5 py-2.5 text-[13px] text-espresso focus:outline-none focus:border-olive"
+          />
+        </div>
+        <div>
+          <label class="block text-[10px] tracking-[0.18em] uppercase text-taupe mb-1">Password</label>
+          <input
+            type="password"
+            id="login-password"
+            placeholder="Enter password"
+            class="w-full rounded-xl bg-[#FAF7F2] border border-[#E6DDD0] px-3.5 py-2.5 text-[13px] text-espresso focus:outline-none focus:border-olive"
+          />
+        </div>
+        <p id="login-error" class="hidden text-[11.5px] text-red-600">Invalid credentials. Please try again.</p>
+      </div>
+
+      <button
+        type="button"
+        onclick="handleHostLogin()"
+        class="w-full py-3 rounded-xl bg-olive hover:bg-oliveHover text-white text-[11px] tracking-[0.2em] uppercase font-semibold transition-colors"
+      >
+        Sign In
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================== HOST EDITOR & GUEST LIST MODAL ===================== -->
+  <div
+    id="host-editor-modal"
+    class="hidden fixed inset-0 z-50 bg-espresso/40 backdrop-blur-[2px] flex items-center justify-center p-4"
+    onclick="if(event.target === this) closeHostEditor()"
+  >
+    <div class="w-full max-w-[440px] max-h-[88vh] overflow-y-auto rounded-3xl bg-white border border-[#EAE1D3] p-6 shadow-2xl space-y-5 fade-in">
+      <div class="flex items-center justify-between border-b border-[#EAE1D3] pb-3">
+        <div>
+          <h3 class="font-serif text-[20px] tracking-[0.14em] uppercase text-espresso">Host Dashboard</h3>
+          <p class="text-[11px] text-taupe">Edit event details &amp; Web3Forms key</p>
+        </div>
+        <button type="button" onclick="closeHostEditor()" class="p-1.5 rounded-full text-taupe hover:bg-sand">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Local Stats -->
+      <div class="grid grid-cols-3 gap-2 text-center">
+        <div class="rounded-xl bg-[#FAF7F2] border border-[#EAE1D3] py-2.5">
+          <span id="stat-responses" class="block font-serif text-[20px] font-semibold text-espresso">0</span>
+          <span class="text-[9.5px] tracking-[0.14em] uppercase text-taupe">Responses</span>
+        </div>
+        <div class="rounded-xl bg-[#FAF7F2] border border-[#EAE1D3] py-2.5">
+          <span id="stat-attending" class="block font-serif text-[20px] font-semibold text-olive">0</span>
+          <span class="text-[9.5px] tracking-[0.14em] uppercase text-taupe">Attending</span>
+        </div>
+        <div class="rounded-xl bg-[#FAF7F2] border border-[#EAE1D3] py-2.5">
+          <span id="stat-declined" class="block font-serif text-[20px] font-semibold text-taupe">0</span>
+          <span class="text-[9.5px] tracking-[0.14em] uppercase text-taupe">Declined</span>
+        </div>
+      </div>
+
+      <!-- Event Fields -->
+      <div class="space-y-3">
+        <div>
+          <label class="block text-[10px] tracking-[0.18em] uppercase text-olive font-semibold mb-1">Couple Names</label>
+          <input type="text" id="input-couple-names" class="w-full rounded-xl bg-[#FAF7F2] border border-[#E6DDD0] px-3.5 py-2 text-[13px] text-espresso" />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[10px] tracking-[0.18em] uppercase text-olive font-semibold mb-1">Date</label>
+            <input type="text" id="input-date-display" class="w-full rounded-xl bg-[#FAF7F2] border border-[#E6DDD0] px-3.5 py-2 text-[13px] text-espresso" />
+          </div>
+          <div>
+            <label class="block text-[10px] tracking-[0.18em] uppercase text-olive font-semibold mb-1">RSVP Deadline</label>
+            <input type="text" id="input-rsvp-deadline" class="w-full rounded-xl bg-[#FAF7F2] border border-[#E6DDD0] px-3.5 py-2 text-[13px] text-espresso" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-[10px] tracking-[0.18em] uppercase text-olive font-semibold mb-1">Venue Name</label>
+          <input type="text" id="input-venue-name" class="w-full rounded-xl bg-[#FAF7F2] border border-[#E6DDD0] px-3.5 py-2 text-[13px] text-espresso" />
+        </div>
+        <div>
+          <label class="block text-[10px] tracking-[0.18em] uppercase text-olive font-semibold mb-1">Venue Address</label>
+          <input type="text" id="input-venue-address" class="w-full rounded-xl bg-[#FAF7F2] border border-[#E6DDD0] px-3.5 py-2 text-[13px] text-espresso" />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[10px] tracking-[0.18em] uppercase text-olive font-semibold mb-1">Ceremony Time</label>
+            <input type="text" id="input-ceremony-time" class="w-full rounded-xl bg-[#FAF7F2] border border-[#E6DDD0] px-3.5 py-2 text-[13px] text-espresso" />
+          </div>
+          <div>
+            <label class="block text-[10px] tracking-[0.18em] uppercase text-olive font-semibold mb-1">Reception Time</label>
+            <input type="text" id="input-reception-time" class="w-full rounded-xl bg-[#FAF7F2] border border-[#E6DDD0] px-3.5 py-2 text-[13px] text-espresso" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-[10px] tracking-[0.18em] uppercase text-olive font-semibold mb-1">Attire Code</label>
+          <input type="text" id="input-dress-code" class="w-full rounded-xl bg-[#FAF7F2] border border-[#E6DDD0] px-3.5 py-2 text-[13px] text-espresso" />
+        </div>
+        <div>
+          <label class="block text-[10px] tracking-[0.18em] uppercase text-olive font-semibold mb-1">Attire Note</label>
+          <input type="text" id="input-dress-note" class="w-full rounded-xl bg-[#FAF7F2] border border-[#E6DDD0] px-3.5 py-2 text-[13px] text-espresso" />
+        </div>
+
+        <!-- Web3Forms Key -->
+        <div class="pt-2 border-t border-[#EAE1D3] space-y-1.5">
+          <label class="block text-[10px] tracking-[0.18em] uppercase text-olive font-semibold">
+            Web3Forms Access Key
+          </label>
+          <input
+            type="text"
+            id="input-web3forms-key"
+            placeholder="Paste your Web3Forms access key"
+            class="w-full rounded-xl bg-[#FAF7F2] border border-[#E6DDD0] px-3.5 py-2 text-[12px] text-espresso focus:outline-none focus:border-olive"
+          />
+          <p class="text-[10.5px] text-taupe">
+            Get a free key at <strong>web3forms.com</strong> so every RSVP is emailed straight to you.
+          </p>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        onclick="saveWeddingSettings()"
+        class="w-full py-3 rounded-xl bg-olive hover:bg-oliveHover text-white text-[11px] tracking-[0.2em] uppercase font-semibold transition-colors"
+      >
+        Save Changes
+      </button>
+
+      <!-- Recent Local Guest List -->
+      <div class="pt-3 border-t border-[#EAE1D3] space-y-2">
+        <h4 class="text-[10.5px] tracking-[0.18em] uppercase text-olive font-semibold">Saved Responses (This Device)</h4>
+        <div id="host-guest-list" class="space-y-2 max-h-52 overflow-y-auto"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div
+    id="toast"
+    class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-full bg-espresso text-white text-[12px] tracking-[0.06em] shadow-lg"
+  ></div>
+
+  <script>
+    const STORAGE_KEYS = {
+      SETTINGS: 'mardion_nico_settings_v2',
+      RESPONSES: 'mardion_nico_responses_v2',
+    };
+
+    const ADMIN_CREDENTIALS = {
+      user: 'admin',
+      pass: 'mardionnico2027',
+    };
+
+    const DEFAULT_COLOR_PALETTE = [
+      { name: 'Champagne', hex: '#C6B9A6' },
+      { name: 'Soft Mist', hex: '#BCC5CF' },
+      { name: 'Forest Sage', hex: '#3A4F3C' },
+    ];
+
+    const DEFAULT_MENU_OPTIONS = [
+      { id: 'ribeye', name: "Jerry's Rib Eye Steak (BEEF)", desc: 'Served with mashed potato & buttered vegetables', isBeef: true },
+      { id: 'tenderloin', name: 'Filet Mignon / Tenderloin (BEEF)', desc: 'Served with mashed potato & buttered vegetables', isBeef: true },
+      { id: 'tbone', name: 'T-Bone Steak (BEEF)', desc: 'Served with mashed potato & buttered vegetables', isBeef: true },
+      { id: 'porterhouse', name: 'Porterhouse Steak (BEEF)', desc: 'Served with mashed potato & buttered vegetables', isBeef: true },
+      { id: 'salisbury', name: 'Salisbury Steak (BEEF)', desc: 'Served with mushroom gravy, rice & vegetables', isBeef: true },
+      { id: 'porkchop', name: 'Grilled Pork Chop', desc: 'Served with rice & buttered vegetables', isBeef: false },
+      { id: 'chicken', name: 'Half Roasted Chicken', desc: 'Served with rice & buttered vegetables', isBeef: false },
+      { id: 'salmon', name: 'Pan-Seared Salmon', desc: 'Served with lemon butter sauce & vegetables', isBeef: false },
+      { id: 'pasta', name: 'Creamy Truffle Pasta', desc: 'Served with toasted garlic bread', isBeef: false },
+    ];
+
+    const DONENESS_OPTIONS = ['Rare', 'Medium Rare', 'Medium', 'Medium Well', 'Well Done'];
+
+    const DEFAULT_SETTINGS = {
+      coupleNames: 'Mardion & Nico',
+      welcomeNote: 'WITH LOVE & GRATITUDE',
+      dateDisplay: '01.23.2027',
+      rsvpDeadline: 'January 5, 2027',
+      venueName: 'Üvas Cafe',
+      venueAddress: 'Uvas Cafe, Brgy. Urayong, Bauang, La Union',
+      venueMapsUrl: 'https://www.google.com/maps/search/?api=1&query=F87P%2B98V+%C3%9Cvas+Cafe%2C+RH+7%2C+Bauang%2C+La+Union',
+      ceremonyTime: '4:30 PM',
+      receptionTime: '5:30 PM',
+      dressCode: 'Smart Casual',
+      dressNote: 'Color palette encouraged — Champagne, Soft Mist & Forest Sage.',
+      colorPalette: DEFAULT_COLOR_PALETTE.map((c) => ({ ...c })),
+      menuNote: 'All of the above served with Soup or Salad',
+      menuOptions: DEFAULT_MENU_OPTIONS.map((m) => ({ ...m })),
+      web3formsKey: '3a4fb2e9-c799-46fa-b1a0-598632a9ebb8',
+    };
+
+    const appState = {
+      settings: JSON.parse(JSON.stringify(DEFAULT_SETTINGS)),
+      responses: [],
+      draft: {
+        id: null,
+        status: 'Attending',
+        attendingCount: 1,
+        guestNames: ['', ''],
+        guestMenus: ['', ''],
+        guestDoneness: ['', ''],
+        notes: '',
+      },
+      lastConfirmedRecord: null,
+    };
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+
+    function switchView(viewName) {
+      ['rsvp', 'confirm', 'details'].forEach((v) => {
+        const el = document.getElementById(`view-${v}`);
+        if (el) el.classList.toggle('hidden', v !== viewName);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function switchTab(tabName) {
+      const navRsvp = document.getElementById('nav-rsvp');
+      const navDetails = document.getElementById('nav-details');
+      const activeCls = 'px-4 py-2 rounded-full text-[11px] tracking-[0.18em] uppercase font-medium transition-colors bg-olive text-white';
+      const inactiveCls = 'px-4 py-2 rounded-full text-[11px] tracking-[0.18em] uppercase font-medium transition-colors text-taupe hover:text-espresso';
+
+      if (tabName === 'details') {
+        navDetails.className = activeCls;
+        navRsvp.className = inactiveCls;
+        switchView('details');
+      } else {
+        navRsvp.className = activeCls;
+        navDetails.className = inactiveCls;
+        switchView('rsvp');
+      }
+    }
+
+    function loadFromStorage() {
+      try {
+        const s = localStorage.getItem(STORAGE_KEYS.SETTINGS);
+        if (s) {
+          const parsed = JSON.parse(s);
+          appState.settings = {
+            ...DEFAULT_SETTINGS,
+            ...parsed,
+            colorPalette: Array.isArray(parsed.colorPalette) && parsed.colorPalette.length === 3
+              ? parsed.colorPalette
+              : DEFAULT_COLOR_PALETTE.map((c) => ({ ...c })),
+            menuOptions: Array.isArray(parsed.menuOptions) && parsed.menuOptions.length === 9
+              ? parsed.menuOptions
+              : DEFAULT_MENU_OPTIONS.map((m) => ({ ...m })),
+          };
+        }
+        const r = localStorage.getItem(STORAGE_KEYS.RESPONSES);
+        if (r) appState.responses = JSON.parse(r) || [];
+      } catch (e) {
+        console.warn('Storage load error:', e);
+      }
+    }
+
+    function persistSettings() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(appState.settings));
+      } catch (e) {}
+    }
+
+    function persistResponses() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.RESPONSES, JSON.stringify(appState.responses));
+      } catch (e) {}
+    }
+
+    function applySettingsToUI() {
+      const s = appState.settings;
+      document.getElementById('ui-welcome-note').textContent = s.welcomeNote;
+      document.getElementById('ui-couple-names').textContent = s.coupleNames;
+      document.getElementById('ui-date-display').textContent = s.dateDisplay;
+      document.getElementById('ui-rsvp-deadline').textContent = s.rsvpDeadline;
+      document.getElementById('ui-venue-name').textContent = s.venueName;
+      document.getElementById('ui-venue-address').textContent = s.venueAddress;
+      const mapsUrl = s.venueMapsUrl || 'https://www.google.com/maps/search/?api=1&query=F87P%2B98V+%C3%9Cvas+Cafe%2C+RH+7%2C+Bauang%2C+La+Union';
+      const uiMapLink = document.getElementById('ui-venue-map-link');
+      if (uiMapLink) uiMapLink.href = mapsUrl;
+      document.getElementById('ui-ceremony-time').textContent = s.ceremonyTime;
+      document.getElementById('ui-reception-time').textContent = s.receptionTime;
+      document.getElementById('ui-dress-code').textContent = s.dressCode;
+      document.getElementById('ui-dress-note').textContent = s.dressNote;
+
+      const paletteWrap = document.getElementById('ui-color-palette');
+      const paletteHtml = s.colorPalette.map((c) => `
+        <div class="flex flex-col items-center gap-1.5 w-14">
+          <span class="w-9 h-9 rounded-full border border-black/10 shadow-sm" style="background-color: ${c.hex};"></span>
+          <span class="text-[9.5px] text-taupe leading-tight text-center">${c.name}</span>
+        </div>
+      `).join('');
+      paletteWrap.innerHTML = paletteHtml;
+
+      // Sync wedding details on the Thank You confirmation screen
+      const confirmVenue = document.getElementById('confirm-venue-name');
+      if (confirmVenue) {
+        confirmVenue.textContent = s.venueName;
+        document.getElementById('confirm-venue-address').textContent = s.venueAddress;
+        const confirmMapLink = document.getElementById('confirm-venue-map-link');
+        if (confirmMapLink) confirmMapLink.href = mapsUrl;
+        document.getElementById('confirm-ceremony-time').textContent = s.ceremonyTime;
+        document.getElementById('confirm-reception-time').textContent = s.receptionTime;
+        document.getElementById('confirm-dress-code').textContent = s.dressCode;
+        document.getElementById('confirm-color-palette').innerHTML = s.colorPalette.map((c) => `
+          <div class="flex flex-col items-center gap-1 w-12">
+            <span class="w-7 h-7 rounded-full border border-black/10 shadow-sm" style="background-color: ${c.hex};"></span>
+            <span class="text-[9px] text-taupe leading-tight text-center">${c.name}</span>
+          </div>
+        `).join('');
+      }
+    }
+
+    function setAttendance(status) {
+      appState.draft.status = status;
+      const yesBtn = document.getElementById('btn-attend-yes');
+      const noBtn = document.getElementById('btn-attend-no');
+      const countWrap = document.getElementById('guest-count-wrap');
+      const continueBtn = document.getElementById('btn-rsvp-continue');
+
+      if (status === 'Attending') {
+        yesBtn.className = 'py-3 px-3 rounded-2xl border-2 border-olive bg-olive/10 text-espresso text-[11px] tracking-[0.14em] uppercase font-semibold transition-all';
+        noBtn.className = 'py-3 px-3 rounded-2xl border border-[#E6DDD0] bg-[#FAF7F2] text-taupe text-[11px] tracking-[0.14em] uppercase font-medium transition-all';
+        countWrap.classList.remove('hidden');
+        continueBtn.textContent = 'Submit RSVP';
+      } else {
+        noBtn.className = 'py-3 px-3 rounded-2xl border-2 border-olive bg-olive/10 text-espresso text-[11px] tracking-[0.14em] uppercase font-semibold transition-all';
+        yesBtn.className = 'py-3 px-3 rounded-2xl border border-[#E6DDD0] bg-[#FAF7F2] text-taupe text-[11px] tracking-[0.14em] uppercase font-medium transition-all';
+        countWrap.classList.add('hidden');
+        continueBtn.textContent = 'Submit RSVP';
+      }
+      renderGuestNameInputs();
+    }
+
+    function setGuestCount(count) {
+      appState.draft.attendingCount = count;
+      document.querySelectorAll('#guest-count-buttons button').forEach((btn) => {
+        const isActive = Number(btn.dataset.count) === count;
+        btn.className = isActive
+          ? 'flex-1 py-2.5 rounded-xl border-2 border-olive bg-olive/10 text-espresso text-[12px] font-semibold transition-all'
+          : 'flex-1 py-2.5 rounded-xl border border-[#E6DDD0] bg-[#FAF7F2] text-taupe text-[12px] font-medium transition-all';
+      });
+      renderGuestNameInputs();
+    }
+
+    function renderGuestNameInputs() {
+      const container = document.getElementById('guest-names-container');
+      const count = appState.draft.status === 'Attending' ? appState.draft.attendingCount : 1;
+      let html = '';
+      for (let i = 0; i < count; i++) {
+        const label = i === 0 ? 'Full Name (Primary Guest)' : `Guest ${i + 1} Full Name`;
+        const val = (appState.draft.guestNames[i] || '').replace(/"/g, '&quot;');
+        html += `
+          <div class="space-y-1.5">
+            <label class="block text-[10.5px] tracking-[0.18em] uppercase text-olive font-semibold">${label}</label>
+            <input
+              type="text"
+              value="${val}"
+              oninput="appState.draft.guestNames[${i}] = this.value"
+              placeholder="Enter full name"
+              class="w-full rounded-2xl bg-[#FAF7F2] border border-[#E6DDD0] px-4 py-2.5 text-[13.5px] text-espresso placeholder-[#B3ABA0] focus:outline-none focus:border-olive"
+            />
+          </div>
+        `;
+      }
+      container.innerHTML = html;
+    }
+
+    function handleRsvpNext() {
+      appState.draft.notes = document.getElementById('input-rsvp-notes').value.trim();
+      const count = appState.draft.status === 'Attending' ? appState.draft.attendingCount : 1;
+      for (let i = 0; i < count; i++) {
+        if (!appState.draft.guestNames[i] || !appState.draft.guestNames[i].trim()) {
+          showToast(`Please enter Guest ${i + 1} name`);
+          return;
+        }
+      }
+
+      finalizeAndSubmitRecord();
+    }
+
+    function finalizeAndSubmitRecord() {
+      const isAttending = appState.draft.status === 'Attending';
+      const count = isAttending ? appState.draft.attendingCount : 1;
+      const names = appState.draft.guestNames.slice(0, count).map((n) => n.trim());
+
+      const record = {
+        id: appState.draft.id || 'RSVP-' + Date.now(),
+        primaryGuest: names[0],
+        status: appState.draft.status,
+        attendingCount: isAttending ? count : 0,
+        guestNames: names,
+        notes: appState.draft.notes || '',
+        timestamp: new Date().toISOString(),
+      };
+
+      appState.draft.id = record.id;
+      appState.lastConfirmedRecord = record;
+
+      const idx = appState.responses.findIndex((r) => r.id === record.id);
+      if (idx !== -1) appState.responses[idx] = record;
+      else appState.responses.unshift(record);
+      persistResponses();
+      updateHostStats();
+      renderHostGuestList();
+
+      sendRecordToWeb3Forms(record);
+      renderConfirmationView(record);
+      switchView('confirm');
+    }
+
+    async function sendRecordToWeb3Forms(record) {
+      const accessKey = (appState.settings.web3formsKey || DEFAULT_SETTINGS.web3formsKey || '').trim();
+      if (!accessKey || accessKey === 'YOUR_WEB3FORMS_ACCESS_KEY') return;
+
+      const guestListSummary = (record.guestNames || []).join(', ');
+
+      try {
+        const res = await fetch('https://api.web3forms.com/submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({
+            access_key: accessKey,
+            subject: `Wedding RSVP: ${record.primaryGuest} (${record.status})`,
+            from_name: `${appState.settings.coupleNames} Wedding RSVP`,
+            'Primary Guest': record.primaryGuest,
+            Status: record.status,
+            'Attending Count': String(record.attendingCount),
+            'Guest Name(s)': guestListSummary,
+            Message: record.notes || '(None)',
+          }),
+        });
+        const data = await res.json();
+        if (data && data.success) showToast('RSVP sent to host email!');
+      } catch (err) {
+        console.warn('Web3Forms send error:', err);
+      }
+    }
+
+    function renderConfirmationView(record) {
+      document.getElementById('confirm-status').textContent = record.status;
+
+      const listEl = document.getElementById('confirm-guest-list');
+      listEl.innerHTML = (record.guestNames || []).map((name) => `
+        <div class="rounded-xl bg-white border border-[#EAE1D3] px-3 py-2">
+          <p class="text-[13px] font-semibold text-espresso">${name}</p>
+        </div>
+      `).join('');
+
+      const notesWrap = document.getElementById('confirm-notes-wrap');
+      if (record.notes) {
+        document.getElementById('confirm-notes').textContent = `"${record.notes}"`;
+        notesWrap.classList.remove('hidden');
+      } else {
+        notesWrap.classList.add('hidden');
+      }
+    }
+
+    function editConfirmedRsvpDetails() {
+      if (!appState.lastConfirmedRecord) return switchView('rsvp');
+      const r = appState.lastConfirmedRecord;
+      appState.draft.id = r.id;
+      appState.draft.status = r.status;
+      appState.draft.attendingCount = r.status === 'Attending' ? Math.max(1, r.attendingCount) : 1;
+      appState.draft.guestNames = [r.guestNames[0] || '', r.guestNames[1] || ''];
+      appState.draft.notes = r.notes || '';
+      document.getElementById('input-rsvp-notes').value = appState.draft.notes;
+      setAttendance(appState.draft.status);
+      setGuestCount(appState.draft.attendingCount);
+      switchView('rsvp');
+    }
+
+    function startNewRsvp() {
+      appState.draft = {
+        id: null,
+        status: 'Attending',
+        attendingCount: 1,
+        guestNames: ['', ''],
+        notes: '',
+      };
+      document.getElementById('input-rsvp-notes').value = '';
+      setAttendance('Attending');
+      setGuestCount(1);
+      switchTab('rsvp');
+    }
+
+    // Host Modal Handlers
+    function openHostLogin() {
+      document.getElementById('login-error').classList.add('hidden');
+      document.getElementById('login-username').value = '';
+      document.getElementById('login-password').value = '';
+      document.getElementById('host-login-modal').classList.remove('hidden');
+    }
+
+    function closeHostLogin() {
+      document.getElementById('host-login-modal').classList.add('hidden');
+    }
+
+    function handleHostLogin() {
+      const u = document.getElementById('login-username').value.trim();
+      const p = document.getElementById('login-password').value;
+      if (u === ADMIN_CREDENTIALS.user && p === ADMIN_CREDENTIALS.pass) {
+        closeHostLogin();
+        openHostEditor();
+      } else {
+        document.getElementById('login-error').classList.remove('hidden');
+      }
+    }
+
+    function openHostEditor() {
+      const s = appState.settings;
+      document.getElementById('input-couple-names').value = s.coupleNames;
+      document.getElementById('input-date-display').value = s.dateDisplay;
+      document.getElementById('input-rsvp-deadline').value = s.rsvpDeadline;
+      document.getElementById('input-venue-name').value = s.venueName;
+      document.getElementById('input-venue-address').value = s.venueAddress;
+      document.getElementById('input-ceremony-time').value = s.ceremonyTime;
+      document.getElementById('input-reception-time').value = s.receptionTime;
+      document.getElementById('input-dress-code').value = s.dressCode;
+      document.getElementById('input-dress-note').value = s.dressNote;
+      document.getElementById('input-web3forms-key').value = (s.web3formsKey && s.web3formsKey !== 'YOUR_WEB3FORMS_ACCESS_KEY') ? s.web3formsKey : '';
+      updateHostStats();
+      renderHostGuestList();
+      document.getElementById('host-editor-modal').classList.remove('hidden');
+    }
+
+    function closeHostEditor() {
+      document.getElementById('host-editor-modal').classList.add('hidden');
+    }
+
+    function saveWeddingSettings() {
+      appState.settings = {
+        ...appState.settings,
+        coupleNames: document.getElementById('input-couple-names').value.trim() || DEFAULT_SETTINGS.coupleNames,
+        dateDisplay: document.getElementById('input-date-display').value.trim() || DEFAULT_SETTINGS.dateDisplay,
+        rsvpDeadline: document.getElementById('input-rsvp-deadline').value.trim() || DEFAULT_SETTINGS.rsvpDeadline,
+        venueName: document.getElementById('input-venue-name').value.trim() || DEFAULT_SETTINGS.venueName,
+        venueAddress: document.getElementById('input-venue-address').value.trim() || DEFAULT_SETTINGS.venueAddress,
+        ceremonyTime: document.getElementById('input-ceremony-time').value.trim() || DEFAULT_SETTINGS.ceremonyTime,
+        receptionTime: document.getElementById('input-reception-time').value.trim() || DEFAULT_SETTINGS.receptionTime,
+        dressCode: document.getElementById('input-dress-code').value.trim() || DEFAULT_SETTINGS.dressCode,
+        dressNote: document.getElementById('input-dress-note').value.trim() || DEFAULT_SETTINGS.dressNote,
+        web3formsKey: document.getElementById('input-web3forms-key').value.trim() || DEFAULT_SETTINGS.web3formsKey,
+      };
+      persistSettings();
+      applySettingsToUI();
+      showToast('Settings saved!');
+      closeHostEditor();
+    }
+
+    function updateHostStats() {
+      const total = appState.responses.length;
+      const attending = appState.responses.reduce((sum, r) => sum + (r.status === 'Attending' ? (r.attendingCount || 1) : 0), 0);
+      const declined = appState.responses.filter((r) => r.status === 'Declined').length;
+      document.getElementById('stat-responses').textContent = total;
+      document.getElementById('stat-attending').textContent = attending;
+      document.getElementById('stat-declined').textContent = declined;
+    }
+
+    function renderHostGuestList() {
+      const el = document.getElementById('host-guest-list');
+      if (!appState.responses.length) {
+        el.innerHTML = '<p class="text-[12px] text-taupe text-center py-4">No local responses yet on this device.</p>';
+        return;
+      }
+      el.innerHTML = appState.responses.map((r) => `
+        <div class="rounded-xl bg-[#FAF7F2] border border-[#EAE1D3] p-3 text-left space-y-1">
+          <div class="flex items-center justify-between">
+            <span class="text-[12.5px] font-semibold text-espresso">${r.primaryGuest}</span>
+            <span class="text-[10px] uppercase tracking-[0.12em] font-semibold ${r.status === 'Attending' ? 'text-olive' : 'text-taupe'}">${r.status}</span>
+          </div>
+          ${(r.guestMenus || []).length ? `<p class="text-[11px] text-taupe leading-snug">${r.guestMenus.join(' • ')}</p>` : ''}
+        </div>
+      `).join('');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadFromStorage();
+      applySettingsToUI();
+      setAttendance('Attending');
+      setGuestCount(1);
+    });
+  </script>
+</body>
+</html>
